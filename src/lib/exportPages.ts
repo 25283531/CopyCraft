@@ -1,6 +1,8 @@
 import html2canvas from 'html2canvas';
 import { tGlobal } from '../i18n';
 
+const CAPTURE_SCALE = 2;
+
 interface RestoreStyle {
   element: HTMLElement;
   backgroundImage: string;
@@ -10,75 +12,111 @@ interface RestoreStyle {
 }
 
 /**
- * html2canvas doesn't tile the SVG data-URL grid reliably. Rasterise each
- * unique grid tile to a PNG and swap it in only for the duration of the
- * capture. This keeps the on-screen preview fast and the export accurate.
+ * html2canvas repeats a background by resizing its tile to an integer canvas
+ * size. With a fractional cell width (e.g. 34.95px) every repeat loses the
+ * remainder, so the grid drifts further away from the text column after
+ * column. Rasterise the whole background of each tiled row/column into one
+ * image at capture scale instead — a single image cannot accumulate rounding.
  */
 async function rasterizeGridBackgrounds(
   pages: HTMLElement[],
 ): Promise<() => void> {
-  const rows = pages.flatMap((page) =>
+  const elements = pages.flatMap((page) =>
     Array.from(
       page.querySelectorAll<HTMLElement>('[data-grid-tile]'),
     ),
   );
-  const tileCache = new Map<string, Promise<string>>();
+  const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
+  const pngCache = new Map<string, Promise<string>>();
   const restores: RestoreStyle[] = [];
 
+  const loadImage = (source: string) => {
+    let pending = imageCache.get(source);
+    if (!pending) {
+      pending = (async () => {
+        const image = new Image();
+        image.src = source;
+        await new Promise<void>((resolve) => {
+          image.onload = () => resolve();
+          image.onerror = () => resolve();
+        });
+        return image.naturalWidth > 0 ? image : null;
+      })();
+      imageCache.set(source, pending);
+    }
+    return pending;
+  };
+
   await Promise.all(
-    rows.map(async (row) => {
-      const computed = getComputedStyle(row);
+    elements.map(async (element) => {
+      const computed = getComputedStyle(element);
       if (!computed.backgroundImage.includes('data:image/svg+xml')) return;
 
       const sizeParts = computed.backgroundSize
         .split(' ')
         .map((part) => Number.parseFloat(part));
-      const tileWidth = sizeParts[0] || row.clientWidth;
-      const tileHeight = sizeParts[1] || row.clientHeight;
+      const tileWidth = sizeParts[0];
+      const tileHeight = sizeParts[1];
+      if (!tileWidth || !tileHeight) return;
+
       const imageMatch =
         computed.backgroundImage.match(/url\(["']?(.*?)["']?\)/) ??
         computed.backgroundImage.match(/url\((.*)\)/);
       if (!imageMatch) return;
-
       const source = imageMatch[1];
-      const cacheKey = `${source}|${tileWidth}x${tileHeight}`;
-      if (!tileCache.has(cacheKey)) {
-        tileCache.set(
-          cacheKey,
-          (async () => {
-            const image = new Image();
-            image.src = source;
-            await new Promise<void>((resolve) => {
-              image.onload = () => resolve();
-              image.onerror = () => resolve();
-            });
-            // Keep the tile at CSS size: the grid strokes are 1 device pixel
-            // in the SVG, and html2canvas enlarges the tile at 2× on capture.
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.ceil(tileWidth));
-            canvas.height = Math.max(1, Math.ceil(tileHeight));
-            const ctx = canvas.getContext('2d');
-            if (!ctx) return '';
-            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-            return canvas.toDataURL('image/png');
-          })(),
-        );
+
+      const rect = element.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const repeat = computed.backgroundRepeat;
+      const repeatX = repeat !== 'no-repeat' && repeat !== 'repeat-y';
+      const repeatY = repeat !== 'no-repeat' && repeat !== 'repeat-x';
+      const width = Math.ceil(rect.width);
+      const height = Math.ceil(rect.height);
+      const cacheKey = `${source}|${width}x${height}|${repeat}`;
+
+      let pngPromise = pngCache.get(cacheKey);
+      if (!pngPromise) {
+        pngPromise = (async () => {
+          const image = await loadImage(source);
+          if (!image) return '';
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, width * CAPTURE_SCALE);
+          canvas.height = Math.max(1, height * CAPTURE_SCALE);
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return '';
+
+          const columns = repeatX ? Math.ceil(width / tileWidth) : 1;
+          const rows = repeatY ? Math.ceil(height / tileHeight) : 1;
+          const tileW = (repeatX ? tileWidth : width) * CAPTURE_SCALE;
+          const tileH = (repeatY ? tileHeight : height) * CAPTURE_SCALE;
+          const stepX = repeatX ? tileWidth * CAPTURE_SCALE : 0;
+          const stepY = repeatY ? tileHeight * CAPTURE_SCALE : 0;
+
+          for (let row = 0; row < rows; row += 1) {
+            for (let column = 0; column < columns; column += 1) {
+              ctx.drawImage(image, column * stepX, row * stepY, tileW, tileH);
+            }
+          }
+          return canvas.toDataURL('image/png');
+        })();
+        pngCache.set(cacheKey, pngPromise);
       }
 
-      const png = await tileCache.get(cacheKey);
+      const png = await pngPromise;
       if (!png) return;
 
       restores.push({
-        element: row,
-        backgroundImage: row.style.backgroundImage,
-        backgroundSize: row.style.backgroundSize,
-        backgroundRepeat: row.style.backgroundRepeat,
-        backgroundPosition: row.style.backgroundPosition,
+        element,
+        backgroundImage: element.style.backgroundImage,
+        backgroundSize: element.style.backgroundSize,
+        backgroundRepeat: element.style.backgroundRepeat,
+        backgroundPosition: element.style.backgroundPosition,
       });
-      row.style.backgroundImage = `url("${png}")`;
-      row.style.backgroundSize = `${tileWidth}px ${tileHeight}px`;
-      row.style.backgroundRepeat = computed.backgroundRepeat;
-      row.style.backgroundPosition = computed.backgroundPosition;
+      element.style.backgroundImage = `url("${png}")`;
+      element.style.backgroundSize = `${width}px ${height}px`;
+      element.style.backgroundRepeat = 'no-repeat';
+      element.style.backgroundPosition = 'left top';
     }),
   );
 
@@ -134,7 +172,7 @@ async function capturePageImages<T>(
     const pages: T[] = [];
     for (const page of pageElements) {
       const canvas = await html2canvas(page, {
-        scale: 2,
+        scale: CAPTURE_SCALE,
         backgroundColor: '#ffffff',
         useCORS: true,
         logging: false,
