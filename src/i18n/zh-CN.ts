@@ -142,6 +142,7 @@ const zhCN = {
   'stage.downloadPdfWeb': '通过打印窗口另存为 PDF',
   'stage.downloadWord': '下载 Word (.docx)',
   'stage.downloadWordHint': '按高清页面图片导出，版式一致',
+  'stage.browserHint': '推荐使用 Chrome / Edge，导出与打印更稳定。',
   'stage.generatingWord': '正在生成 Word 文档',
   'stage.renderingPages': '正在渲染 {count} 页高清页面…',
   'stage.toggleInspector': '切换设置面板',

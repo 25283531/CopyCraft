@@ -141,6 +141,7 @@ const zhTW: Record<I18nKey, string> = {
   'stage.downloadPdfWeb': '透過列印視窗另存為 PDF',
   'stage.downloadWord': '下載 Word (.docx)',
   'stage.downloadWordHint': '依高畫質頁面圖片匯出，版式一致',
+  'stage.browserHint': '建議使用 Chrome / Edge，匯出與列印更穩定。',
   'stage.generatingWord': '正在產生 Word 文件',
   'stage.renderingPages': '正在轉譯 {count} 頁高畫質頁面…',
   'stage.toggleInspector': '切換設定面板',

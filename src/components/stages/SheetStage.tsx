@@ -24,7 +24,7 @@ import {
 import { track } from '../../lib/analytics';
 import { downloadBlob, exportFileName } from '../../lib/download';
 import { buildSheetModel, pageCountOf } from '../../lib/model';
-import { isDesktop } from '../../lib/platform';
+import { isChromiumBrowser, isDesktop } from '../../lib/platform';
 import { useApp } from '../../store/useApp';
 import {
   selectTrialBlocked,
@@ -64,6 +64,7 @@ export function SheetStage() {
   }, [workbook, seed]);
 
   const desktopLicense = isDesktop();
+  const chromium = isChromiumBrowser();
   const licenseStatus = useLicense((s) => s.status);
   const trialBlocked = useLicense(selectTrialBlocked);
   const remainingCount = useLicense(selectTrialRemainingCount);
@@ -437,6 +438,9 @@ export function SheetStage() {
                       <small>{t('stage.downloadWordHint')}</small>
                     </span>
                   </button>
+                  {!chromium && (
+                    <p className="export-hint">{t('stage.browserHint')}</p>
+                  )}
                 </div>
               </>
             )}

@@ -141,6 +141,7 @@ const ja: Record<I18nKey, string> = {
   'stage.downloadPdfWeb': '印刷ウィンドウから PDF として保存',
   'stage.downloadWord': 'Word (.docx) をダウンロード',
   'stage.downloadWordHint': '高解像度のページ画像で書き出し、レイアウトはそのまま',
+  'stage.browserHint': 'Chrome / Edge での書き出しがおすすめです。',
   'stage.generatingWord': 'Word 文書を生成中',
   'stage.renderingPages': '{count} ページを高解像度でレンダリング中…',
   'stage.toggleInspector': '設定パネルを切り替え',

@@ -141,6 +141,7 @@ const ko: Record<I18nKey, string> = {
   'stage.downloadPdfWeb': '인쇄 창에서 PDF로 저장',
   'stage.downloadWord': 'Word (.docx) 다운로드',
   'stage.downloadWordHint': '고해상도 페이지 이미지로 내보내 레이아웃 유지',
+  'stage.browserHint': 'Chrome / Edge에서 내보내는 것을 권장합니다.',
   'stage.generatingWord': 'Word 문서 생성 중',
   'stage.renderingPages': '{count}쪽을 고해상도로 렌더링 중…',
   'stage.toggleInspector': '설정 패널 전환',

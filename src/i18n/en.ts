@@ -141,6 +141,7 @@ const en: Record<I18nKey, string> = {
   'stage.downloadPdfWeb': 'Save as PDF from the print dialog',
   'stage.downloadWord': 'Download Word (.docx)',
   'stage.downloadWordHint': 'Exported as high-resolution page images with identical layout',
+  'stage.browserHint': 'For best results, export in Chrome or Edge.',
   'stage.generatingWord': 'Generating Word document',
   'stage.renderingPages': 'Rendering {count} high-resolution page|Rendering {count} high-resolution pages',
   'stage.toggleInspector': 'Toggle settings panel',

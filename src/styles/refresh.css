@@ -699,6 +699,15 @@
   font-size: 9.5px;
 }
 
+.export-hint {
+  margin: 4px 10px 2px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
 .menu-backdrop {
   position: fixed;
   inset: 0;
