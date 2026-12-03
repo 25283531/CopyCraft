@@ -8,6 +8,11 @@ import { isHan, pinyinOf } from '../lib/pinyin';
 
 type Mode = 'play' | 'quiz';
 
+/** The first Han character in the input, or '' when it has none. */
+function firstHan(value: string): string {
+  return Array.from(value).find((c) => isHan(c)) ?? '';
+}
+
 export function StrokeQuery() {
   const t = useT();
   const [input, setInput] = useState('永');
@@ -21,9 +26,19 @@ export function StrokeQuery() {
   const targetRef = useRef<HTMLDivElement>(null);
   const loadedCharRef = useRef<string | null>(null);
   const requestRef = useRef(0);
+  const composingRef = useRef(false);
 
-  const char = Array.from(input).find((c) => isHan(c)) ?? '';
+  const char = firstHan(input);
   const ready = Boolean(writer) && strokeCount !== null;
+
+  /**
+   * Keep IME pinyin intact while composing (truncating mid-composition breaks
+   * syllables such as "zhang"), then collapse committed input to a single Han
+   * character — the query only ever inspects one character.
+   */
+  const commitInput = (value: string) => {
+    setInput(composingRef.current ? value : (firstHan(value) || value));
+  };
 
   /*
    * HanziWriter attaches pointer listeners to the target and to `document`
@@ -192,7 +207,14 @@ export function StrokeQuery() {
               id="stroke-char"
               className="sq-input"
               value={input}
-              onChange={(e) => setInput(e.target.value.slice(0, 4))}
+              onChange={(e) => commitInput(e.target.value)}
+              onCompositionStart={() => {
+                composingRef.current = true;
+              }}
+              onCompositionEnd={(e) => {
+                composingRef.current = false;
+                commitInput(e.currentTarget.value);
+              }}
               placeholder={t('stroke.inputPlaceholder')}
               autoComplete="off"
               spellCheck={false}
