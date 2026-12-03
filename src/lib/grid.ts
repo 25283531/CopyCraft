@@ -149,13 +149,16 @@ export function gridTile(style: GridStyleId, opts: TileOptions): string {
   return url;
 }
 
-/** Inset hairline around the grid frame, or `none` when borders are hidden. */
-export function frameShadowFor(
+/**
+ * Colour of the hairline around the grid frame, or `null` when borders are
+ * hidden. The edge itself is a real element rather than an inset box-shadow:
+ * html2canvas mis-renders inset shadows in some browsers, which used to fill
+ * exported PDF/Word pages with a solid block of the border colour.
+ */
+export function frameColorFor(
   settings: Pick<SheetSettings, 'showBorder' | 'borderColor'>,
-): string {
-  return settings.showBorder
-    ? `inset 1.5px 0 0 0 ${settings.borderColor}, inset 0 1.5px 0 0 ${settings.borderColor}, inset -1.5px 0 0 0 ${settings.borderColor}`
-    : 'none';
+): string | null {
+  return settings.showBorder ? settings.borderColor : null;
 }
 
 /** Props for a row of cells painted with a tiled grid. */

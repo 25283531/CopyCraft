@@ -976,6 +976,16 @@ input[type="range"]::-moz-range-thumb {
   position: relative;
 }
 
+/* Left/top/right frame edges. Drawn as a real border (not an inset shadow)
+   so html2canvas exports stay faithful across browsers. */
+.grid-frame-edge {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid transparent;
+  border-bottom: 0;
+  pointer-events: none;
+}
+
 .grid-row {
   position: relative;
   display: flex;
@@ -1786,7 +1796,8 @@ input[type="range"]::-moz-range-thumb {
   .stage-toolbar,
   .toast,
   .sq-panel,
-  .stage-inspector-btn {
+  .stage-inspector-btn,
+  .drawer-scrim {
     display: none !important;
   }
 

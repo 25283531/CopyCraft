@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { frameShadowFor, rowGridStyle } from '../../lib/grid';
+import { frameColorFor, rowGridStyle } from '../../lib/grid';
 import type { SheetSettings } from '../../types';
 import { NameBadge } from '../NameBadge';
 import { PageFrame } from '../PageFrame';
@@ -37,7 +37,7 @@ export function GridPages<TCell>({
     showBorder: settings.showBorder,
     pinyinRatio: model.pinyinH / model.rowH,
   };
-  const frameShadow = frameShadowFor(settings);
+  const frameColor = frameColorFor(settings);
   const pinyinSize = Math.max(8, Math.round(model.cellW * 0.26));
 
   return (
@@ -49,7 +49,7 @@ export function GridPages<TCell>({
           title={title}
           aside={name && pageIndex === 0 ? <NameBadge name={name} settings={settings} /> : undefined}
         >
-          <div className="grid-frame" style={{ boxShadow: frameShadow }}>
+          <div className="grid-frame">
             {page.rows.map((row, rowIndex) => (
               <div
                 className="grid-row"
@@ -86,6 +86,13 @@ export function GridPages<TCell>({
                 ))}
               </div>
             ))}
+            {frameColor && (
+              <div
+                className="grid-frame-edge"
+                style={{ borderColor: frameColor }}
+                aria-hidden="true"
+              />
+            )}
           </div>
         </PageFrame>
       ))}

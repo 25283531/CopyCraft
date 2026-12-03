@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { PATTERNS } from '../../lib/generators/patterns';
-import { frameShadowFor, rowGridStyle } from '../../lib/grid';
+import { frameColorFor, rowGridStyle } from '../../lib/grid';
 import type { PenModel } from '../../lib/model';
 import type { SheetSettings } from '../../types';
 import { PageFrame } from '../PageFrame';
@@ -19,7 +19,7 @@ export function PenSheet({
     lineColor: settings.lineColor,
     showBorder: settings.showBorder,
   };
-  const frameShadow = frameShadowFor(settings);
+  const frameColor = frameColorFor(settings);
   const art = useMemo(
     () => new Map(PATTERNS.map((pattern) => [pattern.id, pattern.render(settings.traceColor)])),
     [settings.traceColor],
@@ -27,7 +27,7 @@ export function PenSheet({
 
   return (
     <PageFrame settings={settings} title={title}>
-      <div className="grid-frame" style={{ boxShadow: frameShadow }}>
+      <div className="grid-frame">
         {model.rows.map((patternId, rowIndex) => (
           <div
             className="grid-row"
@@ -52,6 +52,13 @@ export function PenSheet({
             ))}
           </div>
         ))}
+        {frameColor && (
+          <div
+            className="grid-frame-edge"
+            style={{ borderColor: frameColor }}
+            aria-hidden="true"
+          />
+        )}
       </div>
     </PageFrame>
   );
