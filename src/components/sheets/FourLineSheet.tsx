@@ -51,7 +51,12 @@ export function FourLineSheet({
                   >
                     <span
                       className="fourline-segment"
-                      style={{ color: row.paragraph ? settings.traceColor : settings.inkColor }}
+                      style={{
+                        color:
+                          row.trace || row.paragraph
+                            ? settings.traceColor
+                            : settings.inkColor,
+                      }}
                     >
                       {row.text}
                     </span>

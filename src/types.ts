@@ -6,6 +6,8 @@ export type SheetType =
   | 'pinyin'
   | 'stroke'
   | 'englishLetter'
+  | 'englishPhrase'
+  | 'englishSentence'
   | 'englishParagraph'
   | 'penControl'
   | 'number'
@@ -98,6 +100,8 @@ export interface SheetSettings {
   expressionParentheses: boolean;
   /* english words */
   englishWordShowMeaning: boolean;
+  /** 英语单词帖「描红模式」：整行浅色重复铺满，供学生直接描写。 */
+  englishWordTrace: boolean;
   /* poem */
   poemVertical: boolean;
   poemShowAuthor: boolean;
@@ -118,6 +122,8 @@ export type TextSheetType =
   | 'pinyin'
   | 'dictation'
   | 'englishWords'
+  | 'englishPhrase'
+  | 'englishSentence'
   | 'poem'
   | 'stroke'
   | 'englishLetter'

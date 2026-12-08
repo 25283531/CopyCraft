@@ -25,6 +25,8 @@ const CONTENT_HINT_KEYS: Record<TextSheetType, I18nKey> = {
   number: 'inspector.hint.number',
   dictation: 'inspector.hint.dictation',
   englishWords: 'inspector.hint.englishWords',
+  englishPhrase: 'inspector.hint.englishPhrase',
+  englishSentence: 'inspector.hint.englishSentence',
   poem: 'inspector.hint.poem',
 };
 

@@ -31,15 +31,15 @@ import {
   setWebAnalyticsEnabled,
 } from '../lib/analytics';
 import { copyText } from '../lib/clipboard';
-import { formatFingerprint, formatLicenseDate } from '../lib/license';
+import { formatFingerprint } from '../lib/license';
 import { isDesktop } from '../lib/platform';
 import { MANUAL_DOWNLOAD_URL, REPO_URL } from '../lib/updates';
 import { APP_VERSION } from '../lib/version';
 import { useApp } from '../store/useApp';
 import {
+  selectResetInHours,
   selectTrialBlocked,
   selectTrialRemainingCount,
-  selectTrialRemainingDays,
   useLicense,
 } from '../store/useLicense';
 import type { ThemeMode } from '../types';
@@ -71,7 +71,7 @@ export function SettingsDialog() {
   const refreshLicense = useLicense((s) => s.refresh);
   const activateLicense = useLicense((s) => s.activate);
   const remainingCount = useLicense(selectTrialRemainingCount);
-  const remainingDays = useLicense(selectTrialRemainingDays);
+  const resetInHours = useLicense(selectResetInHours);
   const trialBlocked = useLicense(selectTrialBlocked);
   const [code, setCode] = useState('');
   const [activating, setActivating] = useState(false);
@@ -218,18 +218,14 @@ export function SettingsDialog() {
         tone: 'blocked',
         icon: AlertTriangle,
         title: t('license.blockedTitle'),
-        detail: t('license.blockedDetail'),
+        detail: t('license.blockedDetail', { hours: resetInHours }),
       };
     }
-    const until = formatLicenseDate(licenseStatus.trialExpiresAt);
     return {
       tone: 'trial',
       icon: KeyRound,
       title: t('license.trialTitle', { count: remainingCount }),
-      detail: `${until ? t('license.trialUntil', { date: until }) : ''}${t(
-        'license.trialDetail',
-        { days: remainingDays },
-      )}`,
+      detail: t('license.trialDetail', { hours: resetInHours }),
     };
   })();
 

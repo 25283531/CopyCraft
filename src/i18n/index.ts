@@ -100,6 +100,8 @@ export const SHEET_LABEL_KEYS: Record<SheetType, I18nKey> = {
   number: 'sheet.number',
   englishLetter: 'sheet.englishLetter',
   englishWords: 'sheet.englishWords',
+  englishPhrase: 'sheet.englishPhrase',
+  englishSentence: 'sheet.englishSentence',
   englishParagraph: 'sheet.englishParagraph',
   compare: 'sheet.compare',
   addSub: 'sheet.addSub',

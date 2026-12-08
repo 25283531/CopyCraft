@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ChevronDown,
+  DownloadCloud,
   FileDown,
   FileType2,
   Loader2,
@@ -27,6 +29,7 @@ import { buildSheetModel, pageCountOf } from '../../lib/model';
 import { isChromiumBrowser, isDesktop } from '../../lib/platform';
 import { useApp } from '../../store/useApp';
 import {
+  selectResetInHours,
   selectTrialBlocked,
   selectTrialRemainingCount,
   useLicense,
@@ -68,6 +71,7 @@ export function SheetStage() {
   const licenseStatus = useLicense((s) => s.status);
   const trialBlocked = useLicense(selectTrialBlocked);
   const remainingCount = useLicense(selectTrialRemainingCount);
+  const resetInHours = useLicense(selectResetInHours);
   const refreshLicense = useLicense((s) => s.refresh);
 
   const workspaceRef = useRef<HTMLDivElement>(null);
@@ -457,6 +461,45 @@ export function SheetStage() {
           </button>
         </div>
       </div>
+
+      {desktopLicense && licenseStatus && !licenseStatus.activated && (
+        <div
+          className={`quota-banner ${trialBlocked ? 'is-blocked' : 'is-active'}`}
+          role="status"
+          aria-live="polite"
+        >
+          <div className="quota-banner-body">
+            {trialBlocked ? (
+              <AlertTriangle size={16} className="quota-banner-icon" />
+            ) : (
+              <DownloadCloud size={16} className="quota-banner-icon" />
+            )}
+            <div className="quota-banner-text">
+              <strong>
+                {trialBlocked
+                  ? t('quota.bannerExhausted', {
+                      limit: licenseStatus.trialLimit,
+                      hours: resetInHours,
+                    })
+                  : t('quota.bannerFree', { limit: licenseStatus.trialLimit })}
+              </strong>
+              {!trialBlocked && (
+                <span>
+                  {t('quota.bannerLeft', { count: remainingCount })} ·{' '}
+                  {t('quota.bannerReset', { hours: resetInHours })}
+                </span>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary quota-banner-cta"
+            onClick={() => useApp.getState().setSettingsOpen(true)}
+          >
+            {t('quota.bannerActivate')}
+          </button>
+        </div>
+      )}
 
       <div className="workspace" ref={workspaceRef}>
         <div className="pages" style={{ zoom }}>

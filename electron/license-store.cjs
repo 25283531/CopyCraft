@@ -1,18 +1,19 @@
 'use strict';
 
 /**
- * 激活状态的持久化与试用判定（不依赖 Electron，便于单测）。
+ * 激活状态的持久化与免费配额判定（不依赖 Electron，便于单测）。
  *
  * 状态文件（应用数据目录 `license.json`）：
  *   { version, machineFingerprint, activationCode, activatedAt,
  *     trialUsed, trialStartedAt, trialSig }
+ *   其中 trialUsed = 当前 24 小时窗口内已导出次数，trialStartedAt = 当前窗口起点。
  *
  * - 激活判定不读持久化布尔：每次用当前机器指纹重算激活码并与存储码做常数时间比较，
  *   指纹漂移 / 拷贝状态文件 / 手改激活码都会自动失活。
- * - 试用签名覆盖「指纹|次数|开始时间」；签名不匹配（手改 JSON）→ 试用清零。
+ * - 配额签名覆盖「指纹|次数|开始时间」；签名不匹配（手改 JSON）→ 配额清零。
  * - 影子存储（系统级位置，卸载器通常不清理）在重装后恢复：
- *   次数取 max（重装不能清空已用次数），开始时间取 min（重装不能推迟到期日）。
- * - 时钟回拨只能延长时间维度，次数的硬上限仍是最终兜底。
+ *   次数取 max（重装不能清空已用次数），开始时间取 min（重装不能推迟窗口）。
+ * - 免费配额按滚动 24 小时窗口计算：窗口到期后计数自动清零，重新获得 DAILY_LIMIT 次。
  */
 
 const fs = require('node:fs');
@@ -21,12 +22,14 @@ const path = require('node:path');
 const core = require('./license-core.cjs');
 const { t } = require('./i18n.cjs');
 
-/** 免费试用时长（天）。未激活用户自首次启动起算。 */
-const TRIAL_DURATION_DAYS = 14;
-/** 免费试用时长（秒）。 */
-const TRIAL_DURATION_SECS = TRIAL_DURATION_DAYS * 24 * 60 * 60;
-/** 免费试用成功导出上限（成功导出 1 次 +1）。 */
-const TRIAL_LIMIT = 30;
+/**
+ * 免费版配额：滚动 24 小时窗口内最多导出 5 次。
+ * 原来的「14 天试用 + 30 次总量」已解除，改为按天限流——
+ * 免费用户可长期使用，只是每个 24 小时周期最多下载 5 张，防一次性用光。
+ */
+const WINDOW_SECS = 24 * 60 * 60;
+/** 每个 24 小时窗口内允许的成功导出次数（成功导出 1 次 +1）。 */
+const DAILY_LIMIT = 5;
 /** 状态文件格式版本。 */
 const STATE_VERSION = 1;
 
@@ -140,26 +143,17 @@ class LicenseStore {
     this.now = typeof now === 'function' ? now : unixNow;
   }
 
-  /** 服务启动：对齐指纹 → 验签 → 与影子合并 → 未激活用户首次起算试用（幂等）。 */
+  /** 服务启动：对齐指纹 → 验签 → 与影子合并 → 滚动到当前 24 小时窗口（幂等）。 */
   init() {
-    const state = this._reconcile();
-    if (!isActivated(state, this.fingerprint) && state.trialStartedAt == null) {
-      state.trialStartedAt = this.now();
-      state.trialSig = core.signTrial(
-        this.fingerprint,
-        state.trialUsed,
-        state.trialStartedAt,
-      );
-      this._writeState(state);
-    }
+    const state = this._rollWindow(this._reconcile());
     // 影子可能被删除；启动时用状态文件重建，避免丢一次软门禁加固层。
     this._writeShadow(state);
     return this._statusOf(state);
   }
 
-  /** 当前激活 / 试用状态（读时同样做篡改检测与影子合并）。 */
+  /** 当前激活 / 配额状态（读时同样做篡改检测、影子合并与窗口滚动）。 */
   status() {
-    return this._statusOf(this._reconcile());
+    return this._statusOf(this._rollWindow(this._reconcile()));
   }
 
   /**
@@ -187,34 +181,28 @@ class LicenseStore {
   }
 
   /**
-   * 导出前门禁（无副作用）：已激活放行；未激活且次数 / 时长都未触底放行；
-   * 任一触底 → 拒绝。`status` 始终返回给前端做展示与就地刷新。
+   * 导出前门禁：已激活放行；未激活则只要当前 24 小时窗口内次数未达上限就放行。
+   * 窗口到期会先滚动清零，因此不再有「到期封锁」。`status` 始终返回给前端展示。
    */
   checkExport() {
-    const state = this._ensureTrialStarted(this._reconcile());
+    const state = this._rollWindow(this._reconcile());
     const status = this._statusOf(state);
     if (status.activated) {
       return { allowed: true, status };
     }
-    if (state.trialUsed >= TRIAL_LIMIT) {
+    if (state.trialUsed >= DAILY_LIMIT) {
       return { allowed: false, reason: 'exhausted', status };
-    }
-    if (
-      state.trialStartedAt != null &&
-      this.now() >= state.trialStartedAt + TRIAL_DURATION_SECS
-    ) {
-      return { allowed: false, reason: 'expired', status };
     }
     return { allowed: true, status };
   }
 
   /**
-   * 成功导出后计数：已激活不计数；未激活且未达上限时 +1，并同步状态文件与影子。
+   * 成功导出后计数：已激活不计数；未激活且当前窗口未达上限时 +1，并同步状态文件与影子。
    * 达到上限后再完成导出不计数（门禁在前，正常路径不会走到）。
    */
   recordExport() {
-    const state = this._ensureTrialStarted(this._reconcile());
-    if (isActivated(state, this.fingerprint) || state.trialUsed >= TRIAL_LIMIT) {
+    const state = this._rollWindow(this._reconcile());
+    if (isActivated(state, this.fingerprint) || state.trialUsed >= DAILY_LIMIT) {
       return { recorded: false, status: this._statusOf(state) };
     }
     state.trialUsed += 1;
@@ -295,18 +283,32 @@ class LicenseStore {
     return state;
   }
 
-  /** 防御：运行中被删状态文件等导致开始时间缺失，当场起算并同步影子。 */
-  _ensureTrialStarted(state) {
-    if (!isActivated(state, this.fingerprint) && state.trialStartedAt == null) {
-      state.trialStartedAt = this.now();
-      state.trialSig = core.signTrial(
-        this.fingerprint,
-        state.trialUsed,
-        state.trialStartedAt,
-      );
-      this._writeState(state);
-      this._writeShadow(state);
+  /**
+   * 滚动 24 小时窗口：
+   * - 已激活用户不参与配额，直接返回；
+   * - 首次使用（无开始时间）→ 以当前时间起算窗口；
+   * - 当前时间已越过窗口结束 → 计数清零并开启新窗口；
+   * - 窗口未到期 → 保持原计数。
+   * 有任何变化时同步状态文件与影子（幂等，多次调用安全）。
+   */
+  _rollWindow(state) {
+    if (isActivated(state, this.fingerprint)) return state;
+    const now = this.now();
+    if (state.trialStartedAt == null) {
+      state.trialStartedAt = now;
+    } else if (now >= state.trialStartedAt + WINDOW_SECS) {
+      state.trialUsed = 0;
+      state.trialStartedAt = now;
+    } else {
+      return state;
     }
+    state.trialSig = core.signTrial(
+      this.fingerprint,
+      state.trialUsed,
+      state.trialStartedAt,
+    );
+    this._writeState(state);
+    this._writeShadow(state);
     return state;
   }
 
@@ -316,13 +318,13 @@ class LicenseStore {
       activated,
       machineFingerprint: this.fingerprint,
       trialUsed: state.trialUsed,
-      trialLimit: TRIAL_LIMIT,
-      trialDays: TRIAL_DURATION_DAYS,
+      trialLimit: DAILY_LIMIT,
+      trialDays: 1,
       trialStartedAt: state.trialStartedAt,
       trialExpiresAt:
         state.trialStartedAt == null
           ? null
-          : state.trialStartedAt + TRIAL_DURATION_SECS,
+          : state.trialStartedAt + WINDOW_SECS,
     };
   }
 }
@@ -330,8 +332,7 @@ class LicenseStore {
 module.exports = {
   LicenseStore,
   createFileShadow,
-  TRIAL_DURATION_DAYS,
-  TRIAL_DURATION_SECS,
-  TRIAL_LIMIT,
+  WINDOW_SECS,
+  DAILY_LIMIT,
   STATE_VERSION,
 };

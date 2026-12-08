@@ -82,6 +82,8 @@ export interface FourLineRowModel {
   paragraph: boolean;
   empty: boolean;
   meaning?: string;
+  /** 整行描红（英文词语 / 语句描红帖）：所有重复段都用浅色，供直接描写。 */
+  trace?: boolean;
 }
 
 export interface FourLinePageModel {
@@ -663,6 +665,8 @@ function breakParagraph(text: string, maxWidth: number, font: string): string[] 
 
 function buildEnglishWordModel(settings: SheetSettings, content: string): FourLineModel {
   const layout = fourLineLayout(settings);
+  const gap = layout.cellW * 0.6;
+  const fontCss = `${settings.fontWeight} ${layout.charPx}px ${fontStack(settings.fontId)}`;
   const rows: FourLineRowModel[] = [];
 
   for (const line of content.split('\n')) {
@@ -672,6 +676,18 @@ function buildEnglishWordModel(settings: SheetSettings, content: string): FourLi
     const word = rawWord.trim();
     const meaning = rest.join('|').trim();
     if (!word) continue;
+
+    if (settings.englishWordTrace) {
+      // 描红模式：整行浅色重复铺满，供学生直接描写（不再留空白临写行）。
+      const width = measureText(word, fontCss);
+      const repeatCount = Math.max(
+        1,
+        Math.min(80, Math.floor((layout.metrics.contentW + gap) / (width + gap))),
+      );
+      rows.push({ text: word, repeatCount, paragraph: false, empty: false, trace: true });
+      continue;
+    }
+
     rows.push({
       text: word,
       repeatCount: 1,
@@ -683,7 +699,51 @@ function buildEnglishWordModel(settings: SheetSettings, content: string): FourLi
     rows.push({ text: '', repeatCount: 0, paragraph: false, empty: false });
   }
 
-  return fourLineModel(layout, layout.cellW * 0.6, rows);
+  return fourLineModel(layout, gap, rows);
+}
+
+/**
+ * 英文词语 / 语句描红帖：整行用浅色（traceColor）呈现，供学生直接在上面描写。
+ * - 词语：一行一个短语，整行重复铺满，可反复描写。
+ * - 语句：一行一个句子，超宽自动换行，每段整行描红。
+ * 支持 `文本|释义` 输入，描红只取竖线前的文本部分。
+ */
+function buildEnglishTraceModel(
+  type: 'englishPhrase' | 'englishSentence',
+  settings: SheetSettings,
+  content: string,
+): FourLineModel {
+  const layout = fourLineLayout(settings);
+  const gap = layout.cellW * 0.6;
+  const fontCss = `${settings.fontWeight} ${layout.charPx}px ${fontStack(settings.fontId)}`;
+  const rows: FourLineRowModel[] = [];
+
+  for (const rawLine of content.split('\n')) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) continue;
+    const text = trimmed.split('|')[0]?.trim() ?? '';
+    if (!text) continue;
+
+    if (type === 'englishPhrase') {
+      const width = measureText(text, fontCss);
+      const repeatCount = Math.max(
+        1,
+        Math.min(80, Math.floor((layout.metrics.contentW + gap) / (width + gap))),
+      );
+      rows.push({ text, repeatCount, paragraph: false, empty: false, trace: true });
+    } else {
+      const pieces =
+        measureText(text, fontCss) > layout.metrics.contentW
+          ? breakParagraph(text, layout.metrics.contentW, fontCss)
+          : [text];
+      for (const piece of pieces) {
+        rows.push({ text: piece, repeatCount: 1, paragraph: false, empty: false, trace: true });
+      }
+    }
+  }
+
+  if (rows.length === 0) rows.push(emptyFourLineRow());
+  return fourLineModel(layout, gap, rows);
 }
 
 function buildFourLineModel(
@@ -692,6 +752,9 @@ function buildFourLineModel(
   content: string,
 ): FourLineModel {
   if (type === 'englishWords') return buildEnglishWordModel(settings, content);
+  if (type === 'englishPhrase' || type === 'englishSentence') {
+    return buildEnglishTraceModel(type, settings, content);
+  }
 
   const layout = fourLineLayout(settings);
   const gap = layout.cellW * (type === 'pinyin' ? 0.35 : 0.6);

@@ -22,8 +22,6 @@ interface LicenseState {
   activate: (code: string) => Promise<LicenseActivateResult>;
 }
 
-const DAY_SECS = 86400;
-
 export function isDesktopLicense(): boolean {
   return isDesktop();
 }
@@ -84,23 +82,18 @@ export function selectTrialRemainingCount(state: LicenseState): number {
   return Math.max(status.trialLimit - status.trialUsed, 0);
 }
 
-/** 剩余试用天数（未激活且未到期时展示用）。 */
-export function selectTrialRemainingDays(state: LicenseState): number {
+/** 距下一个 24 小时配额重置的小时数（向上取整；无窗口或无状态返回 0）。 */
+export function selectResetInHours(state: LicenseState): number {
   const status = state.status;
-  if (!status || status.activated) return 0;
-  if (status.trialExpiresAt == null) return status.trialDays;
+  if (!status || status.activated || status.trialExpiresAt == null) return 0;
   const left = status.trialExpiresAt - Math.floor(Date.now() / 1000);
-  return Math.max(0, Math.ceil(left / DAY_SECS));
+  return Math.max(0, Math.ceil(left / 3600));
 }
 
-/** 试用受限（未激活且次数用尽或已过到期时间）→ 前端引导激活。 */
+/** 配额受限（未激活且当前 24 小时窗口内次数已用尽）→ 前端引导激活。 */
 export function selectTrialBlocked(state: LicenseState): boolean {
   if (!isDesktopLicense()) return false;
   const status = state.status;
   if (!status || status.activated) return false;
-  return (
-    status.trialUsed >= status.trialLimit ||
-    (status.trialExpiresAt != null &&
-      Math.floor(Date.now() / 1000) >= status.trialExpiresAt)
-  );
+  return status.trialUsed >= status.trialLimit;
 }

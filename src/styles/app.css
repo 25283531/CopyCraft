@@ -1843,3 +1843,80 @@ input[type="range"]::-moz-range-thumb {
     print-color-adjust: exact !important;
   }
 }
+
+/* ── 免费版下载配额提醒条 ───────────────────────────── */
+.quota-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 8px 18px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(180deg, var(--card-bg), var(--panel-bg));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.quota-banner.is-active {
+  border-color: rgba(10, 132, 255, 0.5);
+  background: linear-gradient(180deg, var(--blue-soft), var(--panel-bg));
+}
+
+.quota-banner.is-blocked {
+  border-color: rgba(255, 95, 87, 0.6);
+  background: linear-gradient(180deg, rgba(255, 95, 87, 0.16), var(--panel-bg));
+}
+
+.quota-banner-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.quota-banner-icon {
+  flex: none;
+  color: var(--blue);
+}
+
+.quota-banner.is-blocked .quota-banner-icon {
+  color: var(--red);
+}
+
+.quota-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.quota-banner-text strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.quota-banner-text span {
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.quota-banner.is-blocked .quota-banner-text strong {
+  color: var(--red);
+}
+
+.quota-banner-cta {
+  flex: none;
+  white-space: nowrap;
+  padding: 6px 12px;
+  font-size: 11.5px;
+}
+
+@media print {
+  .quota-banner {
+    display: none !important;
+  }
+}

@@ -62,6 +62,8 @@ const SHEET_ICONS: Record<SheetType, LucideIcon> = {
   clock: Clock3,
   dictation: Type,
   englishWords: CaseUpper,
+  englishPhrase: Languages,
+  englishSentence: Pilcrow,
   poem: ScrollText,
   blank: Square,
 };

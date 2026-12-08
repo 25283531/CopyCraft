@@ -10,8 +10,8 @@ const core = require('../electron/license-core.cjs');
 const {
   LicenseStore,
   createFileShadow,
-  TRIAL_DURATION_SECS,
-  TRIAL_LIMIT,
+  WINDOW_SECS,
+  DAILY_LIMIT,
 } = require('../electron/license-store.cjs');
 
 /** 固定测试指纹（25 个合法 Crockford 字符），不触碰真实机器 UID。 */
@@ -87,7 +87,7 @@ test('常数时间比较', () => {
   assert.equal(core.constantTimeEq('ABC', 'AB'), false);
 });
 
-test('首次 init 起算 14 天试用且幂等', (t) => {
+test('首次 init 起算 24 小时窗口，窗口内幂等', (t) => {
   const env = makeEnv();
   t.after(env.cleanup);
 
@@ -95,14 +95,22 @@ test('首次 init 起算 14 天试用且幂等', (t) => {
   let status = env.store.status();
   assert.equal(status.activated, false);
   assert.equal(status.trialUsed, 0);
-  assert.equal(status.trialLimit, TRIAL_LIMIT);
+  assert.equal(status.trialLimit, DAILY_LIMIT);
   assert.equal(status.trialStartedAt, T0);
-  assert.equal(status.trialExpiresAt, T0 + TRIAL_DURATION_SECS);
+  assert.equal(status.trialExpiresAt, T0 + WINDOW_SECS);
 
-  env.advance(3 * DAY);
+  // 同一窗口内再次启动：开始时间不变。
+  env.advance(3 * 3600);
   env.store.init();
   status = env.store.status();
-  assert.equal(status.trialStartedAt, T0, '二次启动不覆盖开始时间');
+  assert.equal(status.trialStartedAt, T0, '窗口内二次启动不覆盖开始时间');
+
+  // 越过 24 小时：窗口滚动，计数清零并重新起算。
+  env.advance(WINDOW_SECS);
+  env.store.init();
+  status = env.store.status();
+  assert.equal(status.trialUsed, 0);
+  assert.equal(status.trialStartedAt, T0 + 3 * 3600 + WINDOW_SECS, '跨窗口后重新起算');
 });
 
 test('成功导出计数、持久化并可继续导出', (t) => {
@@ -120,12 +128,12 @@ test('成功导出计数、持久化并可继续导出', (t) => {
   assert.equal(reopened.status().trialUsed, 1);
 });
 
-test('达到 30 次上限后拒绝导出且不再计数', (t) => {
+test('达到每周期 5 次上限后拒绝导出且不再计数', (t) => {
   const env = makeEnv();
   t.after(env.cleanup);
   env.store.init();
 
-  for (let i = 1; i <= TRIAL_LIMIT; i += 1) {
+  for (let i = 1; i <= DAILY_LIMIT; i += 1) {
     const result = env.store.recordExport();
     assert.equal(result.recorded, true);
     assert.equal(result.status.trialUsed, i);
@@ -134,25 +142,34 @@ test('达到 30 次上限后拒绝导出且不再计数', (t) => {
   const check = env.store.checkExport();
   assert.equal(check.allowed, false);
   assert.equal(check.reason, 'exhausted');
-  assert.equal(env.store.status().trialUsed, TRIAL_LIMIT);
+  assert.equal(env.store.status().trialUsed, DAILY_LIMIT);
 
   const extra = env.store.recordExport();
   assert.equal(extra.recorded, false);
-  assert.equal(extra.status.trialUsed, TRIAL_LIMIT);
+  assert.equal(extra.status.trialUsed, DAILY_LIMIT);
 });
 
-test('满 14 天后拒绝导出（边界为 >= 到期时间）', (t) => {
+test('满 24 小时窗口后额度重置、恢复导出', (t) => {
   const env = makeEnv();
   t.after(env.cleanup);
   env.store.init();
 
-  env.setNow(T0 + TRIAL_DURATION_SECS - 1);
-  assert.equal(env.store.checkExport().allowed, true);
+  // 用满本周期 5 次。
+  for (let i = 0; i < DAILY_LIMIT; i += 1) env.store.recordExport();
+  const blocked = env.store.checkExport();
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.reason, 'exhausted');
 
-  env.setNow(T0 + TRIAL_DURATION_SECS);
-  const check = env.store.checkExport();
-  assert.equal(check.allowed, false);
-  assert.equal(check.reason, 'expired');
+  // 窗口结束前 1 秒仍受限。
+  env.setNow(T0 + WINDOW_SECS - 1);
+  assert.equal(env.store.checkExport().allowed, false);
+
+  // 越过 24 小时：计数清零，重新获得配额。
+  env.setNow(T0 + WINDOW_SECS);
+  const reset = env.store.checkExport();
+  assert.equal(reset.allowed, true);
+  assert.equal(reset.status.trialUsed, 0);
+  assert.equal(reset.status.trialStartedAt, T0 + WINDOW_SECS);
 });
 
 test('激活码激活后无限导出且计数不变', (t) => {
@@ -224,22 +241,22 @@ test('手改状态文件中的次数会因签名失效而重置（无影子时�
   assert.equal(status.trialStartedAt, T0, '重置后重新起算');
 });
 
-test('删除状态文件后由影子恢复次数与开始时间', (t) => {
+test('删除状态文件后由影子恢复窗口计数与开始时间', (t) => {
   const env = makeEnv();
   t.after(env.cleanup);
   env.store.init();
-  for (let i = 0; i < 5; i += 1) env.store.recordExport();
+  for (let i = 0; i < 3; i += 1) env.store.recordExport();
 
   fs.rmSync(env.statePath); // 模拟卸载重装清掉应用数据
-  env.advance(2 * DAY);
+  env.advance(3600); // 仍处于同一 24 小时窗口
 
   const reinstalled = env.reopen();
   reinstalled.init();
   const status = reinstalled.status();
-  assert.equal(status.trialUsed, 5, '重装不能重置已用次数');
-  assert.equal(status.trialStartedAt, T0, '重装不能推迟到期日');
+  assert.equal(status.trialUsed, 3, '重装不能重置窗口内已用次数');
+  assert.equal(status.trialStartedAt, T0, '重装不能推迟窗口起点');
 
-  assert.equal(reinstalled.recordExport().status.trialUsed, 6);
+  assert.equal(reinstalled.recordExport().status.trialUsed, 4);
 });
 
 test('手改影子记录会被签名校验拒绝', (t) => {

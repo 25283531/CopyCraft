@@ -6,3 +6,6 @@ release
 
 # Local license signing secret (never commit)
 electron/license-secret.cjs
+
+# WorkBuddy workspace data (memory logs, temp files)
+.workbuddy/

@@ -456,8 +456,23 @@ const ENGLISH_WORD_CARD: CardDef = {
   label: 'card.word',
   icon: Type,
   controls: [
-    { kind: 'toggle', key: 'englishWordShowMeaning', label: 'ctl.englishWordShowMeaning' },
-    { kind: 'note', text: 'ctl.englishWordNote' },
+    {
+      kind: 'toggle',
+      key: 'englishWordTrace',
+      label: 'ctl.englishWordTrace',
+      hint: 'ctl.englishWordTraceHint',
+    },
+    {
+      kind: 'toggle',
+      key: 'englishWordShowMeaning',
+      label: 'ctl.englishWordShowMeaning',
+      disabled: ({ settings }) => settings.englishWordTrace,
+    },
+    {
+      kind: 'note',
+      text: 'ctl.englishWordNote',
+      hidden: ({ settings }) => settings.englishWordTrace,
+    },
   ],
 };
 
