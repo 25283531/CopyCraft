@@ -13,8 +13,9 @@ export interface FontDef {
  *   Windows 上认不出、全部回退到同一种兜底字体，表现为「切换字体没变化」。
  * - 栈按「目标字体 → 同风格等价字体 → 通用兜底」排列，macOS 优先命中原名，
  *   其他平台命中各自的等价字体。
- * - Windows 确实没有等价字体的（手札体 / 翩翩体 / 魏碑 / 娃娃体），
- *   回退到最接近的楷体或行楷；如需完全还原，需改为内置 Web 字体（woff2）。
+ * - 手札体 / 翩翩体 / 魏碑 / 娃娃体 使用 public/fonts 下的内置开源字体（woff2），
+ *   各平台表现一致；系统字体仅作兜底。字体按需加载：只有选中该字体时，
+ *   浏览器才会下载对应的字重分片（yozai/honglei 走 unicode-range 分片）。
  */
 export const FONTS: FontDef[] = [
   // 楷体：macOS Kaiti SC / Windows 楷体 KaiTi、华文楷体 STKaiti
@@ -31,26 +32,26 @@ export const FONTS: FontDef[] = [
     group: '中文',
     stack: '"Xingkai SC", "STXingkai", "华文行楷", "KaiTi", serif',
   },
-  // 手札体：macOS HanziPen SC（Windows 无等价，回退楷体）
+  // 手札体：内置开源「瑞美加张清平硬笔行书」(woff2)，系统字体兜底
   {
     id: 'hanzipen',
     label: '手札体',
     group: '中文',
-    stack: '"HanziPen SC", "STKaiti", "KaiTi", serif',
+    stack: '"CopyCraft Xingshu", "HanziPen SC", "STKaiti", "KaiTi", serif',
   },
-  // 翩翩体：macOS Hannotate SC（Windows 无等价，回退楷体）
+  // 翩翩体：内置开源「鸿雷行书」(woff2 分片)，系统字体兜底
   {
     id: 'hannotate',
     label: '翩翩体',
     group: '中文',
-    stack: '"Hannotate SC", "STKaiti", "KaiTi", serif',
+    stack: '"hongleixingshu", "Hannotate SC", "STKaiti", "KaiTi", serif',
   },
-  // 魏碑：macOS Weibei SC（Windows 无等价，回退行楷/楷体）
+  // 魏碑：内置开源「王汉宗中魏碑」(woff2)，系统字体兜底
   {
     id: 'weibei',
     label: '魏碑',
     group: '中文',
-    stack: '"Weibei SC", "STXingkai", "华文行楷", "KaiTi", serif',
+    stack: '"CopyCraft Weibei", "Weibei SC", "STXingkai", "KaiTi", serif',
   },
   // 隶变：macOS Libian SC / Windows 隶书 LiSu、SimLi
   {
@@ -80,12 +81,12 @@ export const FONTS: FontDef[] = [
     group: '中文',
     stack: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif',
   },
-  // 娃娃体：macOS Wawati SC（Windows 无等价，回退楷体）
+  // 娃娃体：内置开源「悠斋体 Yozai」(OFL, woff2 分片)，系统字体兜底
   {
     id: 'wawati',
     label: '娃娃体',
     group: '中文',
-    stack: '"Wawati SC", "STKaiti", "KaiTi", serif',
+    stack: '"Yozai", "Wawati SC", "STKaiti", "KaiTi", serif',
   },
   // 英文手写：macOS Bradley Hand / Windows Segoe Print、Ink Free
   {

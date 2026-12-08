@@ -1,0 +1,13 @@
+/* 内置开源字体：单文件 woff2 的两个中文字体。
+ * yozai / honglei 使用各自目录下的 font.css（分片 + unicode-range）。 */
+@font-face {
+  font-family: 'CopyCraft Xingshu';
+  src: url('xingshu/xingshu.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'CopyCraft Weibei';
+  src: url('weibei/weibei.woff2') format('woff2');
+  font-display: swap;
+}
