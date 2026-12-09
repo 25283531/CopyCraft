@@ -9,6 +9,8 @@
 | `honglei/` | 鸿雷行书 | 翩翩体 | cn-fontsource（作者声明免费商用）| 免费商用 |
 | `xingshu/` | 瑞美加张清平硬笔行书 | 手札体 | npm `@fontpkg/ramega-zhang-qingping-yingbi-xingshu` | 作者声明免费商用 |
 | `weibei/` | 王汉宗中魏碑简（修正版）| 魏碑 | npm `@fontpkg/han-wang-wei-bei-medium-gb5` | 王汉宗自由字型（免费使用）|
+| `wenkai/` | 霞鹜文楷 屏幕版 LXGW WenKai Screen | 规范楷体 | https://github.com/lxgw/LxgwWenKai | SIL Open Font License 1.1 |
+| `hengshui/` | Kalam（Latin） | 衡水体 | npm `@fontsource/kalam` | SIL Open Font License 1.1 |
 
 说明：
 

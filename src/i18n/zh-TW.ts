@@ -96,6 +96,7 @@ const zhTW: Record<I18nKey, string> = {
   'grid.line': '橫線格',
 
   'font.kaiti': '楷體',
+  'font.wenkai': '規範楷體',
   'font.xingkai': '行楷',
   'font.hanzipen': '手札體',
   'font.hannotate': '翩翩體',
@@ -109,6 +110,7 @@ const zhTW: Record<I18nKey, string> = {
   'font.noteworthy': '筆記體',
   'font.marker': '馬克筆',
   'font.chancery': '花體',
+  'font.hengshui': '衡水體',
   'fontGroup.cn': '中文',
   'fontGroup.en': '英文',
   'weight.light': '細體',

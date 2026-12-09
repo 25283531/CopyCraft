@@ -96,6 +96,7 @@ const ja: Record<I18nKey, string> = {
   'grid.line': '横線マス',
 
   'font.kaiti': '楷書',
+  'font.wenkai': '規範楷書',
   'font.xingkai': '行書',
   'font.hanzipen': '手書き風',
   'font.hannotate': 'ハンノテート',
@@ -109,6 +110,7 @@ const ja: Record<I18nKey, string> = {
   'font.noteworthy': 'ノート体',
   'font.marker': 'マーカー',
   'font.chancery': '筆記体',
+  'font.hengshui': '衡水体',
   'fontGroup.cn': '中国語',
   'fontGroup.en': '英語',
   'weight.light': 'ライト',

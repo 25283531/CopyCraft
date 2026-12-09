@@ -1,0 +1,8 @@
+/* 衡水体：Kalam（Latin 400），手写印刷风格、带右倾，接近衡水体。OFL-1.1 */
+@font-face {
+  font-family: 'Kalam';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('./kalam-latin-400-normal.woff2') format('woff2');
+}

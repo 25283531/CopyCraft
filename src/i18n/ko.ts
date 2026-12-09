@@ -96,6 +96,7 @@ const ko: Record<I18nKey, string> = {
   'grid.line': '가로줄격',
 
   'font.kaiti': '해서체',
+  'font.wenkai': '규범 해서체',
   'font.xingkai': '행서체',
   'font.hanzipen': '수찰체',
   'font.hannotate': '편편체',
@@ -109,6 +110,7 @@ const ko: Record<I18nKey, string> = {
   'font.noteworthy': '노트체',
   'font.marker': '마커체',
   'font.chancery': '장식체',
+  'font.hengshui': '헝수이체',
   'fontGroup.cn': '중국어',
   'fontGroup.en': '영어',
   'weight.light': '라이트',

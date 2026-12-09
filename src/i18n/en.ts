@@ -96,6 +96,7 @@ const en: Record<I18nKey, string> = {
   'grid.line': 'Lined grid',
 
   'font.kaiti': 'Kai',
+  'font.wenkai': 'Standard Kai',
   'font.xingkai': 'Running script',
   'font.hanzipen': 'Handwritten',
   'font.hannotate': 'Hannotate',
@@ -109,6 +110,7 @@ const en: Record<I18nKey, string> = {
   'font.noteworthy': 'Noteworthy',
   'font.marker': 'Marker',
   'font.chancery': 'Chancery',
+  'font.hengshui': 'Hengshui',
   'fontGroup.cn': 'Chinese',
   'fontGroup.en': 'English',
   'weight.light': 'Light',

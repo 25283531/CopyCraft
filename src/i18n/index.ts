@@ -148,6 +148,7 @@ export const GRID_STYLE_KEYS: Record<GridStyleId, I18nKey> = {
 
 export const FONT_LABEL_KEYS: Record<string, I18nKey> = {
   kaiti: 'font.kaiti',
+  wenkai: 'font.wenkai',
   xingkai: 'font.xingkai',
   hanzipen: 'font.hanzipen',
   hannotate: 'font.hannotate',
@@ -161,6 +162,7 @@ export const FONT_LABEL_KEYS: Record<string, I18nKey> = {
   noteworthy: 'font.noteworthy',
   marker: 'font.marker',
   chancery: 'font.chancery',
+  hengshui: 'font.hengshui',
 };
 
 export const FONT_GROUP_KEYS: Record<'中文' | '英文', I18nKey> = {

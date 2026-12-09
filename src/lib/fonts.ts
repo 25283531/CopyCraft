@@ -25,6 +25,13 @@ export const FONTS: FontDef[] = [
     group: '中文',
     stack: '"Kaiti SC", "STKaiti", "KaiTi", "楷体", "SimSun", serif',
   },
+  // 规范楷体：内置开源「霞鹜文楷 屏幕版」(OFL, woff2 分片)，笔画清晰、最适合描红
+  {
+    id: 'wenkai',
+    label: '规范楷体',
+    group: '中文',
+    stack: '"LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", serif',
+  },
   // 行楷：macOS Xingkai SC / Windows 华文行楷 STXingkai
   {
     id: 'xingkai',
@@ -87,6 +94,13 @@ export const FONTS: FontDef[] = [
     label: '娃娃体',
     group: '中文',
     stack: '"Yozai", "Wawati SC", "STKaiti", "KaiTi", serif',
+  },
+  // 衡水体：内置 Kalam（OFL，手写印刷、向右微倾），适合英文描红 / 应试书写
+  {
+    id: 'hengshui',
+    label: '衡水体',
+    group: '英文',
+    stack: '"Kalam", "Segoe Print", "Bradley Hand", cursive',
   },
   // 英文手写：macOS Bradley Hand / Windows Segoe Print、Ink Free
   {

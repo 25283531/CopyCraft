@@ -97,6 +97,7 @@ const zhCN = {
   'grid.line': '横线格',
 
   'font.kaiti': '楷体',
+  'font.wenkai': '规范楷体',
   'font.xingkai': '行楷',
   'font.hanzipen': '手札体',
   'font.hannotate': '翩翩体',
@@ -110,6 +111,7 @@ const zhCN = {
   'font.noteworthy': '笔记体',
   'font.marker': '马克笔',
   'font.chancery': '花体',
+  'font.hengshui': '衡水体',
   'fontGroup.cn': '中文',
   'fontGroup.en': '英文',
   'weight.light': '细体',
