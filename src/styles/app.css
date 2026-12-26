@@ -605,7 +605,7 @@ input[type="range"]::-moz-range-thumb {
 
 .content-editor {
   width: 100%;
-  min-height: 138px;
+  min-height: 168px;
   max-height: 280px;
   resize: vertical;
   padding: 8px 10px;
@@ -613,9 +613,9 @@ input[type="range"]::-moz-range-thumb {
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 7px;
   color: #e3e5e8;
-  font-family: "Kaiti SC", "STKaiti", var(--font-ui);
-  font-size: 12px;
-  line-height: 1.7;
+  font-family: Georgia, "Times New Roman", "Kaiti SC", "STKaiti", var(--font-ui);
+  font-size: 17px;
+  line-height: 1.8;
   outline: none;
   transition: border-color 0.12s, box-shadow 0.12s;
 }

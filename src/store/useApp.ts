@@ -225,7 +225,7 @@ export const useApp = create<AppState>()(
     }),
     {
       name: 'copycraft',
-      version: 3,
+      version: 4,
       storage: batchedStorage,
       migrate: (persisted, version): PersistedAppState => {
         let state = persisted as {
@@ -234,6 +234,21 @@ export const useApp = create<AppState>()(
         } & Record<string, unknown>;
         if (version < 2 && state?.activeType === 'strokeQuery') {
           state = { ...state, activeType: 'name', activeTool: 'strokeQuery' };
+        }
+        if (version < 4) {
+          const byType = (state as { settingsByType?: Record<string, Record<string, unknown>> })
+            .settingsByType;
+          if (byType) {
+            const next: Record<string, Record<string, unknown>> = {};
+            for (const [type, s] of Object.entries(byType)) {
+              const copy = { ...s };
+              if (copy.borderColor === '#e5484d') copy.borderColor = '#2b2b2e';
+              if (copy.lineColor === '#f0a5a8') copy.lineColor = '#b5b5b5';
+              if (type !== 'abacus' && copy.traceColor === '#c9c9c9') copy.traceColor = '#e5484d';
+              next[type] = copy;
+            }
+            state = { ...state, settingsByType: next };
+          }
         }
         if (version < 3 && state?.contents?.name === '王小明\n小明') {
           state = {
