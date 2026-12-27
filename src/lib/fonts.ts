@@ -13,9 +13,9 @@ export interface FontDef {
  *   Windows 上认不出、全部回退到同一种兜底字体，表现为「切换字体没变化」。
  * - 栈按「目标字体 → 同风格等价字体 → 通用兜底」排列，macOS 优先命中原名，
  *   其他平台命中各自的等价字体。
- * - 手札体 / 翩翩体 / 魏碑 / 娃娃体 使用 public/fonts 下的内置开源字体（woff2），
+ * - 行书体 / 小赖体 / 毛笔楷书 / 娃娃体 / 衡水体 使用 public/fonts 下的内置开源字体（woff2，OFL/MIT），
  *   各平台表现一致；系统字体仅作兜底。字体按需加载：只有选中该字体时，
- *   浏览器才会下载对应的字重分片（yozai/honglei 走 unicode-range 分片）。
+ *   浏览器才会下载对应的字重分片（yozai/xiaolai/wenkai 走 unicode-range 分片）。
  */
 export const FONTS: FontDef[] = [
   // 楷体：macOS Kaiti SC / Windows 楷体 KaiTi、华文楷体 STKaiti
@@ -39,26 +39,26 @@ export const FONTS: FontDef[] = [
     group: '中文',
     stack: '"Xingkai SC", "STXingkai", "华文行楷", "KaiTi", serif',
   },
-  // 手札体：内置开源「瑞美加张清平硬笔行书」(woff2)，系统字体兜底
+  // 行书体：内置开源「钟齐志莽行书」(OFL, woff2)，系统字体兜底
   {
     id: 'hanzipen',
-    label: '手札体',
+    label: '行书体',
     group: '中文',
-    stack: '"CopyCraft Xingshu", "HanziPen SC", "STKaiti", "KaiTi", serif',
+    stack: '"Zhi Mang Xing", "HanziPen SC", "STKaiti", "KaiTi", serif',
   },
-  // 翩翩体：内置开源「鸿雷行书」(woff2 分片)，系统字体兜底
+  // 小赖体：内置开源「小赖字体」(OFL, woff2 分片)，圆润亲和，系统字体兜底
   {
     id: 'hannotate',
-    label: '翩翩体',
+    label: '小赖体',
     group: '中文',
-    stack: '"hongleixingshu", "Hannotate SC", "STKaiti", "KaiTi", serif',
+    stack: '"Xiaolai SC", "Hannotate SC", "STKaiti", "KaiTi", serif',
   },
-  // 魏碑：内置开源「王汉宗中魏碑」(woff2)，系统字体兜底
+  // 毛笔楷书：内置开源「马善政毛笔楷书」(OFL, woff2)，系统字体兜底
   {
     id: 'weibei',
-    label: '魏碑',
+    label: '毛笔楷书',
     group: '中文',
-    stack: '"CopyCraft Weibei", "Weibei SC", "STXingkai", "KaiTi", serif',
+    stack: '"Ma Shan Zheng", "Weibei SC", "STXingkai", "KaiTi", serif',
   },
   // 隶变：macOS Libian SC / Windows 隶书 LiSu、SimLi
   {
@@ -95,12 +95,12 @@ export const FONTS: FontDef[] = [
     group: '中文',
     stack: '"Yozai", "Wawati SC", "STKaiti", "KaiTi", serif',
   },
-  // 衡水体：内置 Kalam（OFL，手写印刷、向右微倾），适合英文描红 / 应试书写
+  // 衡水体：内置「衡水钢笔体」(MIT，按高考衡水体格式设计)，适合英文描红 / 应试书写
   {
     id: 'hengshui',
     label: '衡水体',
     group: '英文',
-    stack: '"Kalam", "Segoe Print", "Bradley Hand", cursive',
+    stack: '"Hengshui Gangbi", "Hengshui Zhongxingbi", "Segoe Print", "Bradley Hand", cursive',
   },
   // 英文手写：macOS Bradley Hand / Windows Segoe Print、Ink Free
   {

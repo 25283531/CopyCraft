@@ -1,13 +1,26 @@
-/* 内置开源字体：单文件 woff2 的两个中文字体。
- * yozai / honglei 使用各自目录下的 font.css（分片 + unicode-range）。 */
+/* 内置开源字体：单文件 woff2 的中文字体 + 英文衡水体。
+ * yozai / xiaolai / wenkai 使用各自目录下的 font.css（分片 + unicode-range）。 */
 @font-face {
-  font-family: 'CopyCraft Xingshu';
-  src: url('xingshu/xingshu.woff2') format('woff2');
+  font-family: 'Zhi Mang Xing';
+  src: url('zhimangxing/ZhiMangXing-Regular.woff2') format('woff2');
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'CopyCraft Weibei';
-  src: url('weibei/weibei.woff2') format('woff2');
+  font-family: 'Ma Shan Zheng';
+  src: url('mashanzheng/MaShanZheng-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* 衡水钢笔体 / 衡水中性笔体（MIT，pollybird/Hengshui_Fonts） */
+@font-face {
+  font-family: 'Hengshui Gangbi';
+  src: url('hengshui/hengshui-gangbi.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Hengshui Zhongxingbi';
+  src: url('hengshui/hengshui-zhongxingbi.woff2') format('woff2');
   font-display: swap;
 }
